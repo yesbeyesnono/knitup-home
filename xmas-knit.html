@@ -88,7 +88,7 @@ footer{max-width:1040px;margin:0 auto;padding:0 20px 130px;font-size:12.5px;colo
       </div>
       <!-- PC -->
       <div class="cta pc">
-        <a class="btn p" href="https://yesbeyesnono.github.io/knit-neighbors/">웹에서 바로 신청하기</a>
+        <a class="btn p" href="https://yesbeyesnono.github.io/knit-neighbors/?meetup=782a70d6-f32a-4565-95f3-37a18152d5ec">웹에서 바로 신청하기</a>
         <div class="stores">
           <a class="btn o" href="https://apps.apple.com/kr/app/knitup/id6811913066" target="_blank" rel="noopener">App Store</a>
           <a class="btn o" href="https://play.google.com/store/apps/details?id=kr.co.firmtech.knitneighbors" target="_blank" rel="noopener">Google Play</a>
@@ -166,7 +166,7 @@ footer{max-width:1040px;margin:0 auto;padding:0 20px 130px;font-size:12.5px;colo
   var g = document.getElementById('getApp'); if (g) g.href = store;
   function open(e){ e.preventDefault();
     // 앱이 깔려 있으면 앱이 열리고, 1.5초 안에 화면이 그대로면 스토어로 보냅니다
-    var t = Date.now(); location.href = 'knitneighbors://open';
+    var t = Date.now(); location.href = 'knitneighbors://auth/meetup/782a70d6-f32a-4565-95f3-37a18152d5ec';
     setTimeout(function(){ if (!document.hidden && Date.now() - t < 2500) location.href = store; }, 1500);
   }
   ['openApp','openApp2'].forEach(function(id){ var b = document.getElementById(id); if (b) b.addEventListener('click', open); });
