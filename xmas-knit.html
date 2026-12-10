@@ -63,7 +63,6 @@ footer{max-width:1040px;margin:0 auto;padding:0 20px 130px;font-size:12.5px;colo
 </style>
 </head>
 <body>
-<div class="draft">시안 — 아직 공개 전 화면이에요. 버튼의 연결은 확정 뒤에 붙입니다.</div>
 <header><b>knitup</b><span>뜨개동네 모임 소식</span></header>
 
 <main class="wrap">
@@ -94,7 +93,7 @@ footer{max-width:1040px;margin:0 auto;padding:0 20px 130px;font-size:12.5px;colo
           <a class="btn o" href="https://apps.apple.com/kr/app/knitup/id6811913066" target="_blank" rel="noopener">App Store</a>
           <a class="btn o" href="https://play.google.com/store/apps/details?id=kr.co.firmtech.knitneighbors" target="_blank" rel="noopener">Google Play</a>
         </div>
-        <p class="hint">신청은 knitup 에서 받아요. 웹에서는 로그인하면 이 모임이 바로 열리고, 휴대폰에서는 앱의 <b>커뮤니티 › 모임</b>에서 찾을 수 있어요.</p>
+        <p class="hint">신청은 knitup 에서 받아요. 웹이나 앱에 로그인한 뒤 <b>커뮤니티 › 모임</b>에서 이 모임을 찾아 주세요.</p>
       </div>
     </div>
   </div>
@@ -166,7 +165,7 @@ footer{max-width:1040px;margin:0 auto;padding:0 20px 130px;font-size:12.5px;colo
   var store = and ? 'https://play.google.com/store/apps/details?id=kr.co.firmtech.knitneighbors' : 'https://apps.apple.com/kr/app/knitup/id6811913066';
   var g = document.getElementById('getApp'); if (g) g.href = store;
   function open(e){ e.preventDefault();
-    // 시안: 앱이 깔려 있으면 앱이 열리고, 1.5초 안에 화면이 그대로면 스토어로 보냅니다
+    // 앱이 깔려 있으면 앱이 열리고, 1.5초 안에 화면이 그대로면 스토어로 보냅니다
     var t = Date.now(); location.href = 'knitneighbors://open';
     setTimeout(function(){ if (!document.hidden && Date.now() - t < 2500) location.href = store; }, 1500);
   }
