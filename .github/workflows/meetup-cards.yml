@@ -1,0 +1,43 @@
+# 모임 공지 카드 그림 자동 생성 — 10분마다 서버의 목록(meetup_card_queue)을 보고, 없는 그림만 만들어 올린다.
+# 카드(문구·켜고 끄기)는 서버가 맡는다(meetup_cards_sync). 이 일은 그림만.
+# 수동 실행: gh workflow run meetup-cards.yml -R yesbeyesnono/knitup-home
+name: meetup-cards
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: { group: meetup-cards, cancel-in-progress: false }
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 만들 그림이 있는지
+        id: check
+        run: |
+          if python3 tools/meetup-cards/make_cards.py --check; then echo "need=false" >> "$GITHUB_OUTPUT"; else echo "need=true" >> "$GITHUB_OUTPUT"; fi
+      - name: 그림 만들기
+        if: steps.check.outputs.need == 'true'
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y fonts-noto-cjk > /dev/null
+          pip install -q pillow
+          python3 tools/meetup-cards/make_cards.py
+      - name: 커밋
+        id: commit
+        if: steps.check.outputs.need == 'true'
+        run: |
+          git add images/meetup
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "모임 공지 카드 그림(자동)"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: 홈페이지 다시 올리기 요청
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
