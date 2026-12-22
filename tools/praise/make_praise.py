@@ -1,6 +1,7 @@
 # 산타마을 '오늘의 칭찬쪽지' 모음 글 그림 4장 만들기 (2026-12-21 대표 확정 시안)
 # 사용: python3 make_praise.py notes.json OUT_DIR
 #  notes.json = {"date":"12월 22일","count":63,"likes":149,"notes":[{"t":글,"p":종이0-3,"d":그림0-3,"lk":공감수},...]}  (그날 0시 이후, 테스트·지움·숨김 제외)
+#  누적으로 낼 때(12/22 대표 결정): count·likes 는 지금까지 합계, "cover":[쪽지 전부, 새것부터] 를 더하면 표지가 '산타마을 트리에 …'로 바뀌고 전체 쪽지를 깐다. notes 는 그대로 그날 쪽지(공감왕·쪽지 4장용)
 #  OUT_DIR 에 1.jpg~4.jpg (1080×1350)
 #  1 표지: 쪽지 전부(최대 80장) 겹쳐 깔기 + 숫자 / 2 공감왕 쪽지 1장 / 3 공감 많은 쪽지 4장 / 4 아직 안 쓴 분께(고정)
 #  필요: playwright + chrome(/usr/bin/google-chrome)
@@ -64,7 +65,7 @@ def main(src, out):
     if not pick: pick = sorted([n for n in N if good(n['t'])], key=lambda n: -n.get('lk', 0))
     top, four = pick[0], pick[1:5]
     # 1 표지
-    random.seed(D['date']); allN = N[:80]; cols = 7; rows = max(1, -(-len(allN) // cols)); cw, ch = 1080 / cols, 1350 / rows
+    random.seed(D['date']); allN = (D.get('cover') or N)[:80]; cols = 7; rows = max(1, -(-len(allN) // cols)); cw, ch = 1080 / cols, 1350 / rows
     order = list(range(len(allN))); random.shuffle(order); items = []
     for k, i in enumerate(order):
         n = allN[i]; c, r = k % cols, k // cols; w = random.randint(230, 280)
@@ -72,7 +73,7 @@ def main(src, out):
         fs = 30 if L <= 14 else 25 if L <= 30 else 21
         items.append(f'<div class="mn" style="left:{x:.0f}px;top:{y:.0f}px;width:{w}px;background:{PC[n["p"]]};transform:rotate({random.uniform(-13,13):.1f}deg);z-index:{random.randint(1,60)}"><i class="pin"></i><i class="sk">{SK[n["d"]]}</i><p style="font-size:{fs}px">{esc(n["t"])}</p></div>')
     S = [f"""<div class="s" style="background-image:url({bg1});padding:0;display:block">{''.join(items)}
-<div class="ttl"><div class="tag">{esc(D['date'])} · 산타마을</div><h1>오늘 트리에<br><em>칭찬쪽지 {D['count']}장</em>이<br>걸렸어요</h1><p class="sub">서로 눌러 준 공감 {D['likes']}번 🎄</p></div>
+<div class="ttl"><div class="tag">{esc(D['date'])} · 산타마을</div><h1>{'산타마을 트리에' if D.get('cover') else '오늘 트리에'}<br><em>칭찬쪽지 {D['count']}장</em>이<br>걸렸어요</h1><p class="sub">서로 눌러 준 공감 {D['likes']}번 🎄</p></div>
 <div class="foot" style="z-index:100;text-shadow:0 2px 8px rgba(0,0,0,.6)">knitup 뜨개동네 · 산타마을</div></div>""",
          f"""<div class="s" style="background-image:url({bg2})"><div class="tag">오늘의 공감왕 쪽지</div><h1 style="font-size:64px">이웃들이 가장 많이<br>공감했어요</h1>
 <div style="margin-top:80px">{note(top['t'], top['p'], top['d'], top.get('lk',0), 720, 124 if len(top['t'])<=16 else 96 if len(top['t'])<=30 else 76, -3, 9 if len(top['t'])<=16 else 12)}</div><div class="foot">knitup 뜨개동네 · 산타마을</div></div>""",
