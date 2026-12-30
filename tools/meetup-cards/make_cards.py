@@ -1,12 +1,12 @@
 # 모임 공지 카드 그림 자동 생성 (2026-12-16 대표 — Studio 세션)
-# 서버 meetup_card_queue() 가 주는 모임마다 images/meetup/<모임 id>.jpg 를 만든다(이미 있으면 건너뜀).
+# 서버 meetup_card_queue() 가 주는 모임마다 images/meetup-<모임 id>.jpg 를 만든다(이미 있으면 건너뜀). 앱은 images/ 바로 아래 그림만 보여 줌 — 하위 폴더에 넣지 말 것(2026-12-30)
 #  - 그림: 주최자가 모임 글에 올린 첫 사진(1020×714로 맞춤) + 오른쪽 위 반투명 판 위 흰 지도 + 빨간 점 + 지역 이름
 #  - 서울 안이면 서울 지도, 밖이면 전국 지도 / 사진이 없으면 짙은 올리브 바탕에 큰 지도
 # 사용: python tools/meetup-cards/make_cards.py [--check]  (--check = 만들 것이 있는지만 알려 줌, exit 1 이면 있음)
 import json, math, os, sys, io, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
-OUT = os.path.join(ROOT, 'images', 'meetup')
+OUT = os.path.join(ROOT, 'images')
 API = 'https://thfcrodfaitzrzlrxyir.supabase.co/rest/v1/rpc/meetup_card_queue'
 KEY = 'sb_publishable_lOC6sE1BIpj5JZPnpwPCpg_DxvVvT2y'   # 공개 키(앱에 들어 있는 것과 같음)
 W, H = 1020, 714
@@ -20,7 +20,7 @@ def queue():
         return json.loads(r.read().decode())
 
 def todo():
-    return [q for q in queue() if q.get('id') and q.get('lat') and not os.path.exists(os.path.join(OUT, q['id'] + '.jpg'))]
+    return [q for q in queue() if q.get('id') and q.get('lat') and not os.path.exists(os.path.join(OUT, 'meetup-' + q['id'] + '.jpg'))]
 
 def area(r): return abs(sum(r[i][0]*r[i-1][1]-r[i-1][0]*r[i][1] for i in range(len(r))))/2
 
@@ -73,7 +73,7 @@ def make(q, P):
         if photo: dr.text((lab[0], lab[1]), label, font=f, fill='white', anchor='mm')
         else: dr.text((lab[0], lab[1]), label, font=f, fill='white', anchor='ls')
     os.makedirs(OUT, exist_ok=True)
-    im.convert('RGB').save(os.path.join(OUT, q['id'] + '.jpg'), quality=88)
+    im.convert('RGB').save(os.path.join(OUT, 'meetup-' + q['id'] + '.jpg'), quality=88)
     print('만듦', q['id'], label, '사진' if photo else '지도만')
 
 if __name__ == '__main__':
